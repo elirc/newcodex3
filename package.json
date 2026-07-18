@@ -1,0 +1,21 @@
+{
+  "name": "production-learning-projects",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*/client",
+    "apps/*/server",
+    "packages/*"
+  ],
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces",
+    "lint": "npm run lint --workspaces",
+    "test": "npm run test --workspaces"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.10",
+    "eslint": "^9.8.0",
+    "prettier": "^3.3.3",
+    "typescript": "^5.5.4"
+  }
+}
