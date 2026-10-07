@@ -2,8 +2,14 @@
 
 ## Workspace
 
-- `packages/shared` contains framework-agnostic helpers used by the APIs: RBAC, error handling, async Express wrappers, and cursor helpers.
-- Every numbered app has a `server` package, a `client` package, a Prisma schema, seed data, and a project README.
+- `packages/shared` (published to the workspace as `@learning/shared`) is imported by the servers of apps 16-30. It is Express-specific, not framework-agnostic:
+  - `rbac.ts` - the shared `Role` union, `SessionUser`, `requireAuth` (401), `requireRoles` (403), `canManageResource`.
+  - `errors.ts` - `AppError` plus `ConflictError` (409), `NotFoundError` (404), `ValidationError` (400).
+  - `http.ts` - `asyncRoute` and `errorHandler`. The handler only recognises `AppError`; anything else, including a zod `ZodError` from `schema.parse`, becomes a 500.
+  - `pagination.ts` - base64url JSON cursors and `takePlusOne` (clamps to 1-100, plus one).
+- Every TypeScript app (16-40) has a `server` package, a `client` package, a Prisma schema, seed data, a README, and `docs/upskill.md`. Apps 31-40 keep their whole API in `server/src/index.ts` with in-memory arrays and do not use `packages/shared`.
+- Every `-net` twin has a React `client` and an ASP.NET Core `net8.0` server, with no Prisma schema or seed script. `16-blog-platform-net` is split into `Domain/`, `Features/`, and `Infrastructure/` with EF Core InMemory; the other 24 twins are a single `server/Program.cs`.
+- Clients are local-state mocks; none call their API.
 - The code is written as learning-ready production scaffolding. It is intentionally not wired to installed dependencies, migrations, or real provider credentials.
 
 ## 16. Blog Platform
@@ -95,3 +101,12 @@
 - `server/src/content-types/schema.ts` is the meta-model layer: schemas that define entry schemas.
 - `server/src/api-keys/service.ts` and `server/src/public-api/routes.ts` own hashed API-key authentication and versioned public API access.
 - `server/src/webhooks/service.ts` owns signed outbound webhook delivery with retry/backoff metadata.
+
+## 31-40. Single-File APIs
+
+Each of these apps keeps routes, demo identity middleware, and in-memory data in `server/src/index.ts` (42-57 lines). The Prisma schema next to it describes the intended persistence model; the running code does not use it. Start from the app's `docs/upskill.md`.
+
+## .NET Twins
+
+- `16-blog-platform-net/server/BlogPlatform.Api/Program.cs` wires EF Core InMemory, scoped services, a header-based `CurrentUserMiddleware`, and one exception-to-status mapping (`UnauthorizedAccessException` 403, `KeyNotFoundException` 404, `ArgumentException`/`InvalidOperationException` 400).
+- Every other twin's API is one `server/Program.cs` (49-146 lines) of minimal-API routes over in-memory collections. Read it next to the TypeScript twin's services to compare the same rules across stacks; the twin's `docs/upskill.md` lists what each one does and does not implement.
